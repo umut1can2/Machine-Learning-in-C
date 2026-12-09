@@ -230,6 +230,35 @@ internal test test_mul(v)
     printSuccess("test for MUL.");
 }
 
+internal f32 test_square(f32 val) { return (val * val); }
+
+internal test test_map()
+{
+    Matrix dst = matrix_alloc(3, 3);
+    Matrix A = matrix_alloc(3, 3);
+
+    f32 vals[] = {
+        3.0f, 2.0f, 5.0f,
+        -2.0f, 4.0f, 2.71f,
+        0.0f, 8.01f, -9.0f
+    };
+
+    sz size = A.cols * A.rows;
+    sz i = 0;
+    for(; i < size; i++)
+        A.data[i] = vals[i];
+
+    matrix_map(dst, A, test_square);
+
+    for(i = 0; i < A.rows; i++)
+        for(sz j = 0; j < A.cols; j++)
+            ASSERT_FLOAT_EQUAL(matrix_get(dst, i, j), test_square(vals[(i * A.cols) + j]));
+    
+    matrix_free(&dst);
+    matrix_free(&A);
+    printSuccess("test for MatrixMapFn.");
+}
+
 int main(v)
 {
     test_alloc_and_free();
@@ -239,6 +268,7 @@ int main(v)
     test_scale_and_hadamard();
     test_transpose();
     test_mul();
+    test_map();
 
     printf("ALL TESTS ARE COMPLETED.\n");
     return 0;

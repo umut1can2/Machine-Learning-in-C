@@ -11,6 +11,8 @@ typedef struct
     f32 *data;
 } Matrix;
 
+typedef f32(*MatrixMapFunction)(f32);
+
 Matrix matrix_alloc(sz rows, sz cols);
 v matrix_free(Matrix* matrix);
 f32 matrix_get(const Matrix matrix, sz row, sz col);
@@ -23,7 +25,7 @@ v matrix_scale(Matrix dst, Matrix A, f32 scale_factor);
 v matrix_hadamard(Matrix dst, Matrix A, Matrix B);
 v matrix_transpose(Matrix dst, Matrix A);
 v matrix_mul(Matrix dst, Matrix A, Matrix B);
-
+v matrix_map(Matrix dst, Matrix A, MatrixMapFunction fn);
 /* optimized */
 static inline v matrix_zeros(Matrix matrix)
 {

@@ -173,3 +173,14 @@ v matrix_mul(Matrix dst, Matrix A, Matrix B)
         }
     }
 }
+
+v matrix_map(Matrix dst, Matrix A, MatrixMapFunction fn)
+{
+    assert((dst.data != NULL) && (A.data != NULL) && (fn != NULL));
+    assert( (dst.rows == A.rows ) && (dst.cols == A.cols) );
+
+    sz size = A.cols * A.rows;
+    sz i = 0;
+    for(; i < size; i++)
+        dst.data[i] = fn(A.data[i]);
+}
