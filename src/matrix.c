@@ -62,3 +62,65 @@ v matrix_print(Matrix matrix)
     }
     printf("\n");
 }
+
+v matrix_add(Matrix dst, Matrix A, Matrix B)
+{
+    assert(dst.data != NULL);
+    assert(A.data != NULL);
+    assert(B.data != NULL);
+    assert((dst.rows == A.rows) && (dst.cols == A.cols));
+    assert((dst.rows == B.rows) && (dst.cols == B.cols));
+
+    sz j = 0;
+    sz size = dst.cols * dst.rows;
+    for(; j < size; j++)
+    {
+        dst.data[j] = A.data[j] + B.data[j];
+    }
+}
+
+v matrix_sub(Matrix dst, Matrix A, Matrix B)
+{
+    assert(dst.data != NULL);
+    assert(A.data != NULL);
+    assert(B.data != NULL);
+    assert((dst.rows == A.rows) && (dst.cols == A.cols));
+    assert((dst.rows == B.rows) && (dst.cols == B.cols));
+
+    sz j = 0;
+    sz size = dst.cols * dst.rows;
+    for(; j < size; j++)
+    {
+        dst.data[j] = A.data[j] - B.data[j];
+    }
+}
+
+v matrix_scale(Matrix dst, Matrix A, f32 scale_factor)
+{
+    assert(dst.data != NULL);
+    assert(A.data != NULL);
+    assert((dst.rows == A.rows) && (dst.cols == A.cols));
+
+    sz j = 0;
+    sz size = dst.cols * dst.rows;
+    for(; j < size; j++)
+    {
+        dst.data[j] = A.data[j] * scale_factor;
+    }
+}
+
+v matrix_hadamard(Matrix dst, Matrix A, Matrix B)
+{
+    assert(dst.data != NULL);
+    assert(A.data != NULL);
+    assert(B.data != NULL);
+    assert((dst.rows == A.rows) && (dst.cols == A.cols));
+    assert((dst.rows == B.rows) && (dst.cols == B.cols));
+
+    sz j = 0;
+    sz size = dst.cols * dst.rows;
+    for(; j < size; j++)
+    {
+        dst.data[j] = A.data[j] * B.data[j];
+    }
+}

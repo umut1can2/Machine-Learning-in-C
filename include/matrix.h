@@ -15,6 +15,10 @@ f32 matrix_get(const Matrix matrix, sz row, sz col);
 v matrix_set(Matrix matrix, sz row, sz col, f32 val);
 v matrix_fill(Matrix matrix, f32 val);
 v matrix_print(Matrix matrix);
+v matrix_add(Matrix dst, Matrix A, Matrix B);
+v matrix_sub(Matrix dst, Matrix A, Matrix B);
+v matrix_scale(Matrix dst, Matrix A, f32 scale_factor);
+v matrix_hadamard(Matrix dst, Matrix A, Matrix B);
 
 static inline v matrix_zeros(Matrix matrix)
 {

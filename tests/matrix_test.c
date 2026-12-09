@@ -76,11 +76,73 @@ internal test test_fill_zeros_and_ones(v)
     printSuccess("test for fill, zeros and ones.");
 }
 
+internal test test_add_and_sub(v)
+{
+    Matrix A = matrix_alloc(4, 4);
+    Matrix B = matrix_alloc(A.rows, A.cols);
+    Matrix C = matrix_alloc(A.rows, A.cols);
+
+    matrix_fill(A, 3.14);
+    matrix_fill(B, 2.71);
+
+    matrix_add(C, A, B);
+
+    for(sz j = 0; j < A.rows; j++)
+    {
+        for(sz k = 0; k < A.cols; k++)
+        {
+            ASSERT_FLOAT_EQUAL(matrix_get(C, j, k), (3.14f + 2.71f));
+        }
+    }
+
+    // in place update A = A - B
+    matrix_sub(A, A, B);
+    for(sz j = 0; j < A.rows; j++)
+    {
+        for(sz k = 0; k < A.cols; k++)
+        {
+            ASSERT_FLOAT_EQUAL(matrix_get(A, j, k), (3.14f - 2.71f));
+        }
+    }
+
+    matrix_free(&A);
+    matrix_free(&B);
+    matrix_free(&C);
+
+    printSuccess("test for ADD and SUB.");
+}
+
+internal test test_scale_and_hadamard()
+{
+    Matrix A = matrix_alloc(3, 3);
+    Matrix B = matrix_alloc(A.rows, A.cols);
+    
+    matrix_ones(A);
+    matrix_scale(A, A, 4); // in place update
+
+    for(sz j = 0; j < A.rows; j++)
+        for(sz k = 0; k < A.cols; k++)
+            ASSERT_FLOAT_EQUAL(matrix_get(A, j, k), 4.0f);
+
+    matrix_ones(B);
+    matrix_scale(B, B, 2);
+
+    matrix_hadamard(A, A, B);
+    for(sz j = 0; j < A.rows; j++)
+        for(sz k = 0; k < A.cols; k++)
+            ASSERT_FLOAT_EQUAL(matrix_get(A, j, k), 8.0f);
+
+    printSuccess("test for SCALE and HADAMARD.");
+
+}
+
 int main(v)
 {
     test_alloc_and_free();
     test_get_and_set();
     test_fill_zeros_and_ones();
+    test_add_and_sub();
+    test_scale_and_hadamard();
 
     printf("ALL TESTS ARE COMPLETED.\n");
     return 0;
