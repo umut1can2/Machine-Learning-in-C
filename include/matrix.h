@@ -1,6 +1,8 @@
 #ifndef __MATRIX_H__
 #define __MATRIX_H__
 #include "generic_types.h"
+#include <string.h>
+#include <assert.h>
 
 typedef struct
 {
@@ -19,10 +21,14 @@ v matrix_add(Matrix dst, Matrix A, Matrix B);
 v matrix_sub(Matrix dst, Matrix A, Matrix B);
 v matrix_scale(Matrix dst, Matrix A, f32 scale_factor);
 v matrix_hadamard(Matrix dst, Matrix A, Matrix B);
+v matrix_transpose(Matrix dst, Matrix A);
+v matrix_mul(Matrix dst, Matrix A, Matrix B);
 
+/* optimized */
 static inline v matrix_zeros(Matrix matrix)
 {
-    matrix_fill(matrix, 0.0f);
+    assert(matrix.data != NULL);
+    memset(matrix.data, 0, matrix.rows * matrix.cols * sizeof(f32));
 }
 
 static inline v matrix_ones(Matrix matrix)

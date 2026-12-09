@@ -124,3 +124,52 @@ v matrix_hadamard(Matrix dst, Matrix A, Matrix B)
         dst.data[j] = A.data[j] * B.data[j];
     }
 }
+
+/*
+    L1 Cache optimized transpose
+*/
+#define TRANSPOSE_BLOCK 16
+v matrix_transpose(Matrix dst, Matrix A)
+{
+    assert(dst.data != NULL && A.data != NULL);
+    assert(dst.data != A.data);
+    assert(dst.rows == A.cols && dst.cols == A.rows);
+
+    for (sz i = 0; i < A.rows; i += TRANSPOSE_BLOCK) {
+        for (sz j = 0; j < A.cols; j += TRANSPOSE_BLOCK) {
+
+            sz max_i = (i + TRANSPOSE_BLOCK < A.rows) ? (i + TRANSPOSE_BLOCK) : A.rows;
+            sz max_j = (j + TRANSPOSE_BLOCK < A.cols) ? (j + TRANSPOSE_BLOCK) : A.cols;
+
+            for (sz bi = i; bi < max_i; bi++) {
+                for (sz bj = j; bj < max_j; bj++) {
+                    dst.data[bj * dst.cols + bi] = A.data[bi * A.cols + bj];
+                }
+            }
+        }
+    }
+}
+/*
+    Cache optimised matrix multiplication 
+*/
+v matrix_mul(Matrix dst, Matrix A, Matrix B)
+{
+    assert(dst.data != NULL && A.data != NULL && B.data != NULL);
+    assert(dst.data != A.data && dst.data != B.data); 
+    assert(A.cols == B.rows);
+    assert(dst.rows == A.rows && dst.cols == B.cols);
+
+    matrix_zeros(dst);
+    for (sz i = 0; i < A.rows; i++) {
+        f32 *dst_row = &dst.data[i * dst.cols];
+
+        for (sz k = 0; k < A.cols; k++) {
+            register f32 a_ik = A.data[i * A.cols + k];
+            const f32 *b_row = &B.data[k * B.cols];
+
+            for (sz j = 0; j < B.cols; j++) {
+                dst_row[j] += a_ik * b_row[j];
+            }
+        }
+    }
+}

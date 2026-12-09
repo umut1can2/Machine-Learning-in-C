@@ -136,6 +136,100 @@ internal test test_scale_and_hadamard()
 
 }
 
+internal test test_transpose(v)
+{
+    // 1. Küçük dikdörtgen matris (2x3 -> 3x2)
+    Matrix A = matrix_alloc(2, 3);
+    Matrix AT = matrix_alloc(3, 2);
+
+    f32 val = 1.0f;
+    for (sz i = 0; i < A.rows; i++) {
+        for (sz j = 0; j < A.cols; j++) {
+            matrix_set(A, i, j, val++);
+        }
+    }
+
+    matrix_transpose(AT, A);
+
+    for (sz i = 0; i < A.rows; i++) {
+        for (sz j = 0; j < A.cols; j++) {
+            ASSERT_FLOAT_EQUAL(matrix_get(AT, j, i), matrix_get(A, i, j));
+        }
+    }
+
+    // 2. TRANSPOSE_BLOCK (16) sınırını aşan kırpma (edge-case) testi (19x23 -> 23x19)
+    Matrix B = matrix_alloc(19, 23);
+    Matrix BT = matrix_alloc(23, 19);
+
+    for (sz i = 0; i < B.rows; i++) {
+        for (sz j = 0; j < B.cols; j++) {
+            matrix_set(B, i, j, (f32)(i * 100 + j));
+        }
+    }
+
+    matrix_transpose(BT, B);
+
+    for (sz i = 0; i < B.rows; i++) {
+        for (sz j = 0; j < B.cols; j++) {
+            ASSERT_FLOAT_EQUAL(matrix_get(BT, j, i), matrix_get(B, i, j));
+        }
+    }
+
+    matrix_free(&A);
+    matrix_free(&AT);
+    matrix_free(&B);
+    matrix_free(&BT);
+    printSuccess("test for TRANSPOSE.");
+}
+
+internal test test_mul(v)
+{
+    Matrix A = matrix_alloc(2, 3);
+    Matrix B = matrix_alloc(3, 2);
+    Matrix C = matrix_alloc(2, 2);
+
+    matrix_set(A, 0, 0, 1.0f); matrix_set(A, 0, 1, 2.0f); matrix_set(A, 0, 2, 3.0f);
+    matrix_set(A, 1, 0, 4.0f); matrix_set(A, 1, 1, 5.0f); matrix_set(A, 1, 2, 6.0f);
+
+    matrix_set(B, 0, 0, 7.0f);  matrix_set(B, 0, 1, 8.0f);
+    matrix_set(B, 1, 0, 9.0f);  matrix_set(B, 1, 1, 10.0f);
+    matrix_set(B, 2, 0, 11.0f); matrix_set(B, 2, 1, 12.0f);
+
+    matrix_fill(C, 999.0f);
+    matrix_mul(C, A, B);
+    ASSERT_FLOAT_EQUAL(matrix_get(C, 0, 0), 58.0f);
+    ASSERT_FLOAT_EQUAL(matrix_get(C, 0, 1), 64.0f);
+    ASSERT_FLOAT_EQUAL(matrix_get(C, 1, 0), 139.0f);
+    ASSERT_FLOAT_EQUAL(matrix_get(C, 1, 1), 154.0f);
+
+    Matrix M = matrix_alloc(3, 3);
+    Matrix I = matrix_alloc(3, 3);
+    Matrix Out = matrix_alloc(3, 3);
+
+    matrix_zeros(I);
+    for (sz i = 0; i < 3; i++) {
+        matrix_set(I, i, i, 1.0f);
+        for (sz j = 0; j < 3; j++) {
+            matrix_set(M, i, j, (f32)(i * 3 + j + 1));
+        }
+    }
+
+    matrix_mul(Out, M, I);
+    for (sz i = 0; i < 3; i++) {
+        for (sz j = 0; j < 3; j++) {
+            ASSERT_FLOAT_EQUAL(matrix_get(Out, i, j), matrix_get(M, i, j));
+        }
+    }
+
+    matrix_free(&A);
+    matrix_free(&B);
+    matrix_free(&C);
+    matrix_free(&M);
+    matrix_free(&I);
+    matrix_free(&Out);
+    printSuccess("test for MUL.");
+}
+
 int main(v)
 {
     test_alloc_and_free();
@@ -143,6 +237,8 @@ int main(v)
     test_fill_zeros_and_ones();
     test_add_and_sub();
     test_scale_and_hadamard();
+    test_transpose();
+    test_mul();
 
     printf("ALL TESTS ARE COMPLETED.\n");
     return 0;
