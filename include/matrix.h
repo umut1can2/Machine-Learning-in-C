@@ -26,6 +26,9 @@ v matrix_hadamard(Matrix dst, Matrix A, Matrix B);
 v matrix_transpose(Matrix dst, Matrix A);
 v matrix_mul(Matrix dst, Matrix A, Matrix B);
 v matrix_map(Matrix dst, Matrix A, MatrixMapFunction fn);
+v matrix_fill_rand(Matrix dst, f32 min, f32 max);
+f32 matrix_sum(Matrix A);
+v matrix_add_row(Matrix dst, Matrix A, Matrix row_vector);
 /* optimized */
 static inline v matrix_zeros(Matrix matrix)
 {

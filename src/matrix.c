@@ -184,3 +184,41 @@ v matrix_map(Matrix dst, Matrix A, MatrixMapFunction fn)
     for(; i < size; i++)
         dst.data[i] = fn(A.data[i]);
 }
+
+v matrix_fill_rand(Matrix dst, f32 min, f32 max)
+{
+    assert(dst.data != NULL);
+    assert(max >= min);
+
+    sz size = dst.rows * dst.cols;
+    f32 range = max - min;
+
+    for (sz i = 0; i < size; i++) {
+        f32 norm = (f32)rand() / (f32)RAND_MAX; // [0.0f, 1.0f]
+        dst.data[i] = min + norm * range;
+    }
+}
+
+f32 matrix_sum(Matrix A)
+{
+    assert(A.data != NULL);
+
+    f32 total = 0.0f;
+
+    sz size = A.rows*A.cols;
+    for(sz i = 0; i < size; i++)
+        total += A.data[i];
+
+    return total;
+}
+
+v matrix_add_row(Matrix dst, Matrix A, Matrix row_vector)
+{
+    assert(dst.data != NULL && A.data != NULL && row_vector.data != NULL);
+    assert((dst.rows == A.rows) && (dst.cols == A.cols));
+    assert((row_vector.rows == 1) && (row_vector.cols == A.cols));
+
+    for(sz i = 0; i < A.rows; i++)
+        for(sz j = 0; j < A.cols; j++)
+            dst.data[(i * A.cols) + j] = A.data[(i * A.cols) + j] + row_vector.data[j];
+}

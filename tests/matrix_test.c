@@ -259,6 +259,59 @@ internal test test_map()
     printSuccess("test for MatrixMapFn.");
 }
 
+internal test test_sum(v)
+{
+    Matrix A = matrix_alloc(2, 3);
+    f32 vals[6] = { 1.5f, -2.0f, 3.5f, 4.0f, -1.0f, 6.0f };
+    for (sz i = 0; i < 6; i++) {
+        A.data[i] = vals[i];
+    }
+    ASSERT_FLOAT_EQUAL(matrix_sum(A), 12.0f);
+    matrix_zeros(A);
+    ASSERT_FLOAT_EQUAL(matrix_sum(A), 0.0f);
+
+    matrix_free(&A);
+    printSuccess("test for SUM.");
+}
+
+internal test test_add_row(v)
+{
+    Matrix A   = matrix_alloc(3, 2);
+    Matrix row = matrix_alloc(1, 2);
+    Matrix dst = matrix_alloc(3, 2);
+
+    f32 a_vals[6] = {
+        10.0f, 20.0f,
+        30.0f, 40.0f,
+        50.0f, 60.0f
+    };
+    for (sz i = 0; i < 6; i++) {
+        A.data[i] = a_vals[i];
+    }
+
+    row.data[0] = 1.5f;
+    row.data[1] = -2.5f;
+
+    matrix_add_row(dst, A, row);
+
+    ASSERT_FLOAT_EQUAL(matrix_get(dst, 0, 0), 11.5f);
+    ASSERT_FLOAT_EQUAL(matrix_get(dst, 0, 1), 17.5f);
+    ASSERT_FLOAT_EQUAL(matrix_get(dst, 1, 0), 31.5f);
+    ASSERT_FLOAT_EQUAL(matrix_get(dst, 1, 1), 37.5f);
+    ASSERT_FLOAT_EQUAL(matrix_get(dst, 2, 0), 51.5f);
+    ASSERT_FLOAT_EQUAL(matrix_get(dst, 2, 1), 57.5f);
+
+    matrix_add_row(A, A, row);
+    for (sz i = 0; i < 6; i++) {
+        ASSERT_FLOAT_EQUAL(A.data[i], dst.data[i]);
+    }
+
+    matrix_free(&A);
+    matrix_free(&row);
+    matrix_free(&dst);
+    printSuccess("test for ADD_ROW.");
+}
+
 int main(v)
 {
     test_alloc_and_free();
@@ -269,6 +322,8 @@ int main(v)
     test_transpose();
     test_mul();
     test_map();
+    test_sum();
+    test_add_row();
 
     printf("ALL TESTS ARE COMPLETED.\n");
     return 0;
