@@ -14,4 +14,5 @@ typedef double d64;
 typedef size_t sz;
 typedef void v;
 
+#define internal static
 #endif

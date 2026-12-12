@@ -1,9 +1,15 @@
-CC = gcc
+UNAME_S := $(shell uname -s)
+
+ifeq ($(UNAME_S),Darwin)
+  CC = /usr/bin/clang
+else
+  CC = clang
+endif
 CFLAGS = -Wall -Wextra -std=c11 -O2 -Iinclude
 # uyarilari ac, o2 optimizasyon, include yolunu listeye ekle
 DBGFLAGS = -Wall -Wextra -std=c11 -g -fsanitize=address -Iinclude
 # debug icin gdb ye -g ile gom, san icin ciktiyi ayarla include u gom
-LDFLAGS = -lm
+LDFLAGS = -lm # lmath otomatik eklenmiyor bazen
 
 SRC_DIR = src
 TEST_DIR = tests
