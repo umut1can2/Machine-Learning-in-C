@@ -3,3 +3,5 @@ build/
 *.dSYM
 .DS_STORE
 meine_test.c
+.vscode/
+.DS_Store
